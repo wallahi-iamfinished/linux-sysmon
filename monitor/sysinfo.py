@@ -56,3 +56,11 @@ def get_load_average():
         "5min": float(parts[1]),
         "15min": float(parts[2])
     }
+
+def get_cpu_model():
+    with open("/proc/cpuinfo", "r")as f:
+        for line in f:
+            if line.startswith("model name"):
+                parts = line.split(":")
+                cpu_name = parts[1].strip()
+                return cpu_name
