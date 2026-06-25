@@ -1,66 +1,80 @@
-def get_uptime_raw():
-    """
-    Read /proc/uptime and returns the content.
-    The file contains two numbers:
-        - seconds since boot
-        - seconds the CPU spent idle
-    """
-    with open("/proc/uptime", "r") as f:
-        content = f.read()
-    return content  
+import psutil
+import platform
+import socket
+import datetime
 
-def get_uptime_seconds():
+def get_hostname():
     """
-    Returns system uptime as a float (seconds since boot)
+    Returns the machine's hostname.
+    socket.gethostname() reads it directly from the kernel.
+    same as running 'hostname' in the terminal.
     """
-    content = get_uptime_raw()
-    uptime_seconds = float(content.split()[0])
-    return uptime_seconds
+    return socket.gethostname()
 
-def get_uptime_readable():
+def get_os_info():
     """
-    converts raw seconds into human-readable string.
-    Example: "3 days, 4:12:07"
+    Returns OS name, version and architecture.
+    platform modules read from /etc/os-release and uname system call.
     """
-    total_seconds = int(get_uptime_seconds())
-    days    = total_seconds// 86400
-    hours   = (total_seconds % 86400) // 3600
-    minutes = (total_seconds % 3600) // 60
-    seconds = total_seconds % 60
+    return { 
+        "system"    : platform.system(),
+        "release"   : platform.release(),
+        "version"   : platform.version(),
+        "machine"   : platform.machine(),
+        "processor" : platform.processor(),
+        "os_name"   : platform.freedesktop_os_release().get('NAME', 'Unknown'),
+        "os_version": platform.freedesktop_os_release().get('VERSION', 'Unknown')
+    }
 
-    return f"{days} days, {hours:02d}:{minutes:02d}:{seconds:02d}"
+def get_uptime():
+    """
+    Calculates system uptime from boot time.
 
-def get_kernel_version():
+    psutil.boot_time() returns a Unix timestamp (float).
+    We substract it from now to get elapsed seconds.
+    Then we break it into days, hours, minutes, seconds.
     """
-    Reads /proc/version for kernel information.
-    """
-    with open("/proc/version", "r")as f:
-        content = f.read()
-    parts = content.split()
-    return f"{parts[0]} {parts[1]} {parts[2]}"
+    boot_timestamp = psutil.boot_time()
+    boot_datetime  = datetime.datetime.fromtimestamp(boot_timestamp)
+    now            = datetime.datetime.now()
+    uptime_delta   = now - boot_datetime
+
+    total_seconds  = int(uptime_delta.total_seconds())
+    days           = total_seconds // 86400
+    hours          = (total_seconds % 86400) // 3600 
+    minutes        = (total_seconds % 3600) // 60
+    seconds        = total_seconds % 60
+
+    return {
+        "boot_time"    : boot_datetime.strftime("%Y-%m-%d %H:%M:%S"),
+        "uptime_str"   : f"{days}d {hours:02d}h {minutes:02d}m {seconds:02d}s",
+        "total_seconds": total_seconds
+    }
 
 def get_load_average():
     """
-    Reads /proc/loadavg.
-    Returns the 1-min, 5-min, and 15-min load averages.
-    Load average = how many processes were waiting for CPU on avg.
-    A value below your CPU core count = healthy
-    A value above your CPU core count = system is under pressure.
-    """
-    with open("/proc/loadavg", "r") as f:
-        content = f.read()
+    Returns 1, 5, and 15 minutes load averages.
+    os.getloadavg() reads from /proc/loadavg - same as Phase 1.
 
-    parts = content.split()
+    Rule of thumb: if load average > number of CPU cores, system is overloaded.
+    """
+    import os
+    load = os.getloadavg()
     return {
-        "1min": float(parts[0]),
-        "5min": float(parts[1]),
-        "15min": float(parts[2])
+        "1min" : round(load[0], 2),
+        "5min" : round(load[1], 2),
+        "15min": round(load[2], 2)
     }
 
-def get_cpu_model():
-    with open("/proc/cpuinfo", "r")as f:
-        for line in f:
-            if line.startswith("model name"):
-                parts = line.split(":")
-                cpu_name = parts[1].strip()
-                return cpu_name
+def get_full_summary():
+    """
+    Returns everything in one call.
+    main.py calls this once and passes the result to the display
+    """
+
+    return {
+        "hostname"  : get_hostname(),
+        "os"        : get_os_info(),
+        "uptime"    : get_uptime(),
+        "load"      : get_load_average()
+    }

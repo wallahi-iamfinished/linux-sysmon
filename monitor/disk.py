@@ -50,3 +50,10 @@ def get_main_disk():
         "free_gb"     : bytes_to_gb(usage.free),
         "percent"     : usage.percent
     } 
+
+def get_disk_io():
+    io = psutil.disk_io_counters()
+    return {
+        "read_gb"    : bytes_to_gb(io.read_bytes),
+        "write_gb"   : bytes_to_gb(io.write_bytes),
+    }
