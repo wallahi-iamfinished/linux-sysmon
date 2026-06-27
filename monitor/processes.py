@@ -1,5 +1,7 @@
 import psutil
 
+
+
 def get_processes(sort_by = "cpu", limit = 10):
     """
     Returns the top 10 processes sorted by CPU and memory usage.
@@ -30,12 +32,15 @@ def get_processes(sort_by = "cpu", limit = 10):
         except(psutil.NoSuchProcess, psutil.AccessDenied):
             continue
 
-        if sort_by == "memory":
-            processes.sort(key = lambda p: p['memory_percent'], reverse = True)
-        else:
-            processes.sort(key = lambda p: p['cpu_percent'], reverse = True)
+    if sort_by == "memory":
+        processes.sort(key = lambda p: p['memory_percent'], reverse = True)
+    else:
+        processes.sort(key = lambda p: p['cpu_percent'], reverse = True)
 
-        return processes[:limit]
+    return processes[:limit]
+
+def get_top_memory_processes(limit=5):
+    return get_processes(sort_by="memory", limit = limit)
 
 def get_process_count():
     """

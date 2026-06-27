@@ -78,3 +78,11 @@ def get_full_summary():
         "uptime"    : get_uptime(),
         "load"      : get_load_average()
     }
+
+def get_core_count():
+    with open("/proc/cpuinfo", "r")as f:
+        count = 0
+        for line in f:
+            if line.startswith("processor"):
+                count+= 1
+    return count

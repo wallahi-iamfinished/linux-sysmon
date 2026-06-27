@@ -1,0 +1,9 @@
+{
+    "thresholds": {
+        "cpu" : 80,
+        "ram" : 85,
+        "disk": 90
+    },
+    "refresh_interval": 5,
+    "top_processes"   : 10
+}
