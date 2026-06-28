@@ -50,6 +50,10 @@ def parse_args():
     parser.add_argument("--log-all", action="store_true", help="Log every reading to history.log")
     parser.add_argument("--refresh", type=int, default=0,
                         help="Auto-refresh every N seconds (e.g. --refresh 5)")
+    parser.add_argument("--sort",    choices=["cpu", "memory"],
+                                     default="cpu",
+                                     help="Sort processes by cpu or memory"
+    )
     return parser.parse_args()
 
 def display_sysinfo(info):
@@ -105,8 +109,8 @@ def display_disk(disks):
             f"{d['total_gb']} GB total [{d['fstype']}]")
     print()
 
-def display_processes(processes, total):
-    print(format_header(f"Top Processes (total: {total})"))
+def display_processes(processes, total, sort_by):
+    print(format_header(f"Top Processes by {sort_by.capitalize()} (total: {total})"))
     print(format_process_table(processes))
     print()
 
@@ -137,7 +141,7 @@ def run_once(args, config):
     ram        = get_ram_usage()
     swap       = get_swap_usage()
     disks      = get_disk_usage()
-    processes  = get_processes(limit=config['top_processes'])
+    processes  = get_processes(sort_by=args.sort, limit=config['top_processes'])
     users      = get_logged_in_users()
     total      = get_process_count()
 
@@ -161,7 +165,7 @@ def run_once(args, config):
     if show_all or args.disk:
         display_disk(disks)
     if show_all or args.procs:
-        display_processes(processes, total)
+        display_processes(processes, total, args.sort)
     if show_all or args.users:
         display_users(users)
 

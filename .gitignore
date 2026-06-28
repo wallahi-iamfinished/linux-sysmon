@@ -1,5 +1,23 @@
+# Virtual environment
 venv/
+
+# Python cache files
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# Log files (runtime artifacts, not source code)
 logs/
+
+# Environment variables (never commit secrets)
 .env
+
+# IDE files
+.vscode/
+.idea/
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
